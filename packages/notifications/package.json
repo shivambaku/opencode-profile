@@ -1,0 +1,17 @@
+{
+  "name": "@shivambaku/opencode-notifications",
+  "version": "0.1.0",
+  "description": "Linux and macOS session completion notifications for OpenCode V2.",
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": "./index.js" },
+  "files": ["index.js"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shivambaku/opencode-plugins.git",
+    "directory": "packages/notifications"
+  },
+  "engines": { "opencode": ">=2.0.12 <3" },
+  "peerDependencies": { "@opencode/plugin": "^2.0.12" },
+  "peerDependenciesMeta": { "@opencode/plugin": { "optional": true } }
+}
