@@ -1,20 +1,20 @@
 import type { Rpc } from "@opencode/plugin/rpc"
 
-export const OpenAIUsage = {
-  id: "dotfiles.openai-usage",
+export const ProfileUsage = {
+  id: "opencode-profile",
   events: {},
   methods: {
     read: {
       input: {
         type: "object",
-        properties: { credentialID: { type: "string" } },
-        required: ["credentialID"],
+        properties: { providerID: { type: "string" }, credentialID: { type: "string" } },
+        required: ["providerID", "credentialID"],
         additionalProperties: false,
       },
       output: {
         type: "object",
         properties: {
-          status: { type: "string", enum: ["ready", "inactive", "unavailable"] },
+          status: { type: "string", enum: ["ready", "unsupported", "disconnected", "unavailable"] },
           plan: { type: "string" },
           updatedAt: { type: "number" },
           message: { type: "string" },

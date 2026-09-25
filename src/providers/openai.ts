@@ -1,15 +1,14 @@
-export interface UsageWindow {
-  seconds: number
-  remaining: number
-  resetsAt: number
-}
+import type { SubscriptionProvider } from "../provider"
+import { unavailable, unsupported, type Usage, type UsageWindow } from "../types"
 
-export interface Usage {
-  status: "ready" | "inactive" | "unavailable"
-  windows: UsageWindow[]
-  plan?: string
-  updatedAt?: number
-  message?: string
+export const openai: SubscriptionProvider = {
+  integrationID: "openai",
+  async read(credential, signal) {
+    if (credential.type !== "oauth") {
+      return unsupported("Subscription usage requires a ChatGPT account. This profile uses an API key.")
+    }
+    return fetchUsage(credential.access, accountID(credential.access, credential.metadata), signal)
+  },
 }
 
 function record(value: unknown): Record<string, unknown> {
@@ -78,23 +77,4 @@ export async function fetchUsage(access: string, id: string | undefined, signal:
   } catch {
     return unavailable("ChatGPT did not return valid plan-limit windows.")
   }
-}
-
-export function unavailable(message: string): Usage {
-  return { status: "unavailable", windows: [], message }
-}
-
-export function windowLabel(seconds: number): string {
-  if (seconds === 604800) return "Weekly"
-  if (seconds % 86400 === 0) return `${seconds / 86400}d`
-  if (seconds % 3600 === 0) return `${seconds / 3600}h`
-  return `${Math.round(seconds / 60)}m`
-}
-
-export function resetIn(resetsAt: number, now = Date.now()): string {
-  const minutes = Math.ceil((resetsAt - now) / 60_000)
-  if (minutes <= 0) return "reset due"
-  if (minutes >= 1440) return `${Math.floor(minutes / 1440)}d ${Math.floor(minutes % 1440 / 60)}h`
-  if (minutes >= 60) return `${Math.floor(minutes / 60)}h ${minutes % 60}m`
-  return `${minutes}m`
 }

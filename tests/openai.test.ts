@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import plugin from "./index"
-import { accountID, fetchUsage, parseUsage, resetIn, windowLabel } from "./usage"
+import { accountID, fetchUsage, parseUsage, openai } from "../src/providers/openai"
+import { resetIn, windowLabel } from "../src/format"
 
 const weekly = { used_percent: 36, limit_window_seconds: 604800, reset_at: 1800000000 }
 const payload = { plan_type: "pro", rate_limit: { primary_window: null, secondary_window: weekly } }
@@ -15,8 +15,8 @@ test("weekly-only plans and differently ordered windows retain API durations", (
     primary_window: weekly,
     secondary_window: { ...weekly, used_percent: 100, limit_window_seconds: 18000 },
   } })
-  assert.deepEqual(both.windows.map((window) => [windowLabel(window.seconds), window.remaining]), [["Weekly", 64], ["5h", 0]])
-  assert.equal(resetIn(1000, 2000), "reset due")
+  assert.deepEqual(both.windows.map((window) => [windowLabel(window.seconds), window.remaining]), [["Weekly", 64], ["5-hour", 0]])
+  assert.equal(resetIn(1000, 2000), "Reset due")
 })
 
 test("malformed data never becomes a healthy quota reading", () => {
@@ -57,29 +57,9 @@ test("usage requests route credentials only to ChatGPT and sanitize failures", a
   assert.ok(!JSON.stringify(await fetchUsage("test-secret", undefined, signal)).includes("test-secret"))
 })
 
-test("RPC rejects mismatched accounts and API keys, and drops in-flight account switches", async (t) => {
-  let active = { type: "credential", id: "a", label: "Account A" }
-  let credential: object = { type: "key", key: "test-key" }
-  let calls = 0
-  let read!: (input: unknown, context: { signal: AbortSignal }) => Promise<unknown>
-  await plugin.setup({
-    rpc: { register: async (_definition: unknown, handlers: { read: typeof read }) => { read = handlers.read } },
-    integration: { connection: {
-      active: async () => active,
-      resolve: async () => credential,
-    } },
-  } as unknown as Parameters<typeof plugin.setup>[0])
-  t.mock.method(globalThis, "fetch", async () => {
-    calls++
-    active = { ...active, id: "b" }
-    return Response.json(payload)
-  })
-  const context = { signal: new AbortController().signal }
-  const inactive = { status: "inactive", windows: [] }
-  assert.deepEqual(await read({ credentialID: "b" }, context), inactive)
-  assert.deepEqual(await read({ credentialID: "a" }, context), inactive)
-  assert.equal(calls, 0)
-  credential = { type: "oauth", access: "test-access", metadata: { accountId: "a" } }
-  assert.deepEqual(await read({ credentialID: "a" }, context), inactive)
-  assert.equal(calls, 1)
+test("API-key profiles do not make subscription requests", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => { throw new Error("Must not fetch") })
+  const result = await openai.read({ type: "key", key: "test-key" }, new AbortController().signal)
+  assert.equal(result.status, "unsupported")
+  assert.equal(fetch.mock.callCount(), 0)
 })

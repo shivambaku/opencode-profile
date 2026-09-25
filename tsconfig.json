@@ -1,8 +1,6 @@
 {
   "compilerOptions": {
     "allowImportingTsExtensions": true,
-    "allowJs": true,
-    "checkJs": true,
     "jsx": "react-jsx",
     "jsxImportSource": "@opentui/solid",
     "module": "ESNext",
@@ -11,7 +9,7 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "ES2022",
-    "types": ["bun", "node"]
+    "types": ["node"]
   },
-  "include": ["packages/**/*.ts", "packages/**/*.tsx", "packages/**/*.js"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts"]
 }

@@ -1,54 +1,42 @@
-# OpenCode plugins
+# OpenCode Profile
 
-Plugins for OpenCode V2:
+Run **`/profile`** to see your current session's profile, provider, model, plan,
+and subscription limits. Press **r** to refresh and **Esc** to close.
 
-- **status-footer** — account, activity, context usage, and cost in the prompt footer.
-- **openai-usage** — ChatGPT subscription limits in the footer and `/openai-usage` dialog.
-- **notifications** — desktop notifications when sessions finish (Linux/macOS).
+ChatGPT subscription usage is supported. Other providers still show profile and
+model information; additional usage providers can be added independently.
 
-## Setup
+## Install
 
-Add the plugins you want to `~/.config/opencode/opencode.json`:
-
-```json
-{
-  "plugins": [
-    "github:shivambaku/opencode-plugins#main::path:packages/openai-usage",
-    "github:shivambaku/opencode-plugins#main::path:packages/notifications"
-  ]
-}
-```
-
-For the custom footer, add these entries to `~/.config/opencode/cli.json`:
-
-```json
-{
-  "plugins": [
-    "-opencode.prompt.footer",
-    "github:shivambaku/opencode-plugins#main::path:packages/status-footer"
-  ]
-}
-```
-
-Keep your other settings. OpenAI usage loads its terminal UI automatically;
-the custom footer is optional. Linux notifications require `notify-send`.
-
-Restart OpenCode after setup. To update installed plugins:
+Requires OpenCode 2.0.15 or newer. Clone this repository:
 
 ```sh
-opencode plugin update
+git clone https://github.com/shivambaku/opencode-profile.git
 ```
 
-## Development
+Add its source directory to `~/.config/opencode/opencode.json`, replacing the path
+with your checkout location:
 
-Requires Node 24+, npm 11+, Git, and OpenCode.
+```json
+{
+  "plugins": ["/absolute/path/to/opencode-profile/src"]
+}
+```
+
+OpenCode loads the server and dialog together. Connect your ChatGPT profile using
+`/connect`; API keys do not provide subscription limits. Usage is fetched only
+while the dialog is open, and credentials stay on the server.
+
+OpenCode loads the TypeScript source directly; no build or dependency installation
+is needed to use the plugin. Update with `git pull`, then restart OpenCode and its
+background service (`opencode service restart`) to reload the source.
+
+## Development
 
 ```sh
 npm ci
 npm run check
 npm test
-npm run check:packages
 ```
 
-For local development, replace a Git reference with the absolute path to its
-package directory. No build step is needed.
+Provider adapters live in `src/providers/` and are registered in `src/provider.ts`.
