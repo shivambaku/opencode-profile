@@ -1,7 +1,7 @@
 /** @jsxImportSource @opentui/solid */
 import { Plugin } from "@opencode/plugin/tui"
 import type { Context } from "@opencode/plugin/tui/context"
-import { createSignal, For, Show } from "solid-js"
+import { createMemo, createSignal, For, Show, type JSX } from "solid-js"
 import { planName, resetDate, resetIn, updatedAgo, windowLabel } from "./format"
 import { createProfileState } from "./state"
 
@@ -14,7 +14,7 @@ export function ProfileDialog(api: Context) {
   api.keymap.layer(() => ({
     mode: "global",
     priority: 100,
-    commands: [{ id: "profile.refresh", title: "Refresh profile usage", bind: "r", enabled: !state.loading(), run: state.refresh }],
+    commands: [{ id: "profile.refresh", title: "Refresh profile usage", bind: "r", enabled: !state.loading(), run: () => void state.refresh() }],
   }))
 
   const Field = (props: { label: string; value: string }) => (
@@ -24,7 +24,9 @@ export function ProfileDialog(api: Context) {
     </box>
   )
 
-  return (
+  // Native evaluates JSX props once. Track the view, not the dialog setup:
+  // remounting the state on every loading change starts another refresh.
+  const view = createMemo(() => (
     <box
       border borderColor={theme().text.action.secondary.focused}
       backgroundColor={theme().background.base}
@@ -79,7 +81,8 @@ export function ProfileDialog(api: Context) {
         </box>
       </box>
     </box>
-  )
+  ))
+  return view as unknown as JSX.Element
 }
 
 export default Plugin.define({

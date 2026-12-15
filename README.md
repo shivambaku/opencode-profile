@@ -27,9 +27,10 @@ OpenCode loads the server and dialog together. Connect your ChatGPT profile usin
 `/connect`; API keys do not provide subscription limits. Usage is fetched only
 while the dialog is open, and credentials stay on the server.
 
-OpenCode loads the TypeScript source directly; no build or dependency installation
-is needed to use the plugin. Update with `git pull`, then restart OpenCode and its
-background service (`opencode service restart`) to reload the source.
+OpenCode and OpenCode Native both use this configuration and load the TypeScript
+source directly. No build or dependency installation is needed. Update with
+`git pull`. If Native previously marked the plugin as failed, open `/plugins`
+and re-enable `opencode-profile-tui`.
 
 ## Development
 
