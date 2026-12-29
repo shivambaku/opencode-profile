@@ -10,6 +10,7 @@ export interface Usage {
   plan?: string
   updatedAt?: number
   message?: string
+  usageURL?: string
 }
 
 export interface UsageRequest {

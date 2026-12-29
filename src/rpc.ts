@@ -18,6 +18,7 @@ export const ProfileUsage = {
           plan: { type: "string" },
           updatedAt: { type: "number" },
           message: { type: "string" },
+          usageURL: { type: "string" },
           windows: {
             type: "array",
             items: {

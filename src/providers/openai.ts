@@ -1,11 +1,22 @@
 import type { SubscriptionProvider } from "../provider"
 import { unavailable, unsupported, type Usage, type UsageWindow } from "../types"
 
+const usageURL = "https://chatgpt.com/settings/usage"
+
 export const openai: SubscriptionProvider = {
   integrationID: "openai",
   async read(credential, signal) {
     if (credential.type !== "oauth") {
       return unsupported("Subscription usage requires a ChatGPT account. This profile uses an API key.")
+    }
+    // Only legacy Codex grants can read wham/usage. Before chatgpt-token-sharing
+    // had its own method ID, OpenCode stored it as chatgpt-browser with a clientID.
+    const codex = credential.methodID === "chatgpt-browser" || credential.methodID === "chatgpt-headless"
+    if (!codex || typeof credential.metadata?.clientID === "string") {
+      return {
+        ...unsupported("ChatGPT is connected. This sign-in doesn't share usage limits with apps. View them in ChatGPT settings:"),
+        usageURL,
+      }
     }
     return fetchUsage(credential.access, accountID(credential.access, credential.metadata), signal)
   },
@@ -17,6 +28,7 @@ function record(value: unknown): Record<string, unknown> {
 }
 
 export function accountID(access: string, metadata?: Record<string, unknown>): string | undefined {
+  if (typeof metadata?.accountID === "string" && metadata.accountID) return metadata.accountID
   if (typeof metadata?.accountId === "string" && metadata.accountId) return metadata.accountId
   try {
     const payload = record(JSON.parse(Buffer.from(access.split(".")[1], "base64url").toString()))
@@ -67,9 +79,10 @@ export async function fetchUsage(access: string, id: string | undefined, signal:
   }
   if (!response.ok) {
     await response.body?.cancel()
-    return unavailable(response.status === 401 || response.status === 403
-      ? "ChatGPT usage authentication failed. Reconnect OpenAI using /connect."
-      : response.status === 429 ? "ChatGPT usage is rate-limited. Try again shortly."
+    if (response.status === 401 || response.status === 403) {
+      return { ...unavailable(`ChatGPT denied access to usage data (HTTP ${response.status}).`), usageURL }
+    }
+    return unavailable(response.status === 429 ? "ChatGPT usage is rate-limited. Try again shortly."
       : `ChatGPT usage returned HTTP ${response.status}.`)
   }
   try {

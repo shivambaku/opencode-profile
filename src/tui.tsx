@@ -68,6 +68,9 @@ export function ProfileDialog(api: Context) {
           }>
             <text fg={theme().text.feedback.warning.base}>{state.error()}</text>
           </Show>
+          <Show when={state.usage()?.usageURL}>{(url) => (
+            <text fg={theme().text.base}><a href={url()}>{url()}</a></text>
+          )}</Show>
           <Show when={state.loading() && !state.usage()}><text fg={theme().text.muted}>Loading subscription…</text></Show>
         </box>
         <box flexDirection={width() < 46 ? "column" : "row"} justifyContent="space-between">

@@ -3,8 +3,12 @@
 Run **`/profile`** to see your current session's profile, provider, model, plan,
 and subscription limits. Press **r** to refresh and **Esc** to close.
 
-ChatGPT subscription usage is supported. Other providers still show profile and
-model information; additional usage providers can be added independently.
+With **Sign in with ChatGPT**, `/profile` shows your connected account and links to
+[ChatGPT Settings → Usage](https://chatgpt.com/settings/usage). This sign-in
+doesn't share remaining limits or reset times with apps.
+
+Legacy Codex browser and device code sign-ins support live usage bars and reset
+times. API keys and other providers still show profile and model information.
 
 ## Install
 
@@ -23,8 +27,8 @@ with your checkout location:
 }
 ```
 
-OpenCode loads the server and dialog together. Connect your ChatGPT profile using
-`/connect`; API keys do not provide subscription limits. Usage is fetched only
+OpenCode loads the server and dialog together. The plugin uses your active
+account. If you haven't connected one yet, use `/connect`. Usage is fetched only
 while the dialog is open, and credentials stay on the server.
 
 OpenCode and OpenCode Native both use this configuration and load the TypeScript
